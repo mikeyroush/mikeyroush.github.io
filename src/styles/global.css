@@ -1,103 +1,141 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/merriweather/latin-400-italic.css';
+@import '@fontsource/merriweather/latin-700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Base variables - will be overridden by theme */
-  --color-bg-primary: theme('colors.coffee.light');
-  --color-bg-secondary: theme('colors.coffee.cream');
-  --color-text-primary: theme('colors.coffee.dark');
-  --color-text-secondary: theme('colors.coffee.medium');
-  --color-accent: theme('colors.coffee.accent');
-  
-  /* Common variables across themes */
-  --header-height: 4rem;
-  --footer-height: 3rem;
-  --transition-speed: 0.3s;
-  
-  /* Misc */
-  scroll-behavior: smooth;
-  scroll-padding-top: var(--header-height);
-}
-
 /* Coffee/Light Theme (default) */
+:root,
 .theme-coffee {
+  color-scheme: light;
   --color-bg-primary: theme('colors.coffee.light');
   --color-bg-secondary: theme('colors.coffee.cream');
-  --color-text-primary: theme('colors.coffee.dark');
-  --color-text-secondary: theme('colors.coffee.medium');
-  --color-accent: theme('colors.coffee.accent');
+  --color-text-primary: theme('colors.coffee.espresso');
+  --color-text-secondary: theme('colors.coffee.mocha');
+  --color-accent: theme('colors.coffee.roast');
+  --color-on-accent: theme('colors.coffee.light');
+  --color-rule: theme('colors.coffee.rule');
 }
 
 /* Bourbon/Dark Theme */
 .theme-bourbon {
+  color-scheme: dark;
   --color-bg-primary: theme('colors.bourbon.dark');
   --color-bg-secondary: theme('colors.bourbon.darker');
   --color-text-primary: theme('colors.coffee.light');
-  --color-text-secondary: theme('colors.bourbon.amber');
+  --color-text-secondary: theme('colors.bourbon.oak');
   --color-accent: theme('colors.bourbon.glow');
+  --color-on-accent: theme('colors.bourbon.darker');
+  --color-rule: theme('colors.bourbon.rule');
+}
+
+:root {
+  --header-height: 4rem;
+  scroll-padding-top: var(--header-height);
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-rule) var(--color-bg-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Base element styles */
 @layer base {
   body {
-    @apply bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] 
-      font-sans leading-relaxed min-h-screen transition-colors 
+    @apply bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]
+      font-sans leading-relaxed min-h-screen transition-colors
       duration-300 ease-in-out;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
+
+  h1, h2, h3, h4 {
     @apply font-serif font-bold;
+    text-wrap: balance;
   }
-  
+
+  p, li {
+    text-wrap: pretty;
+  }
+
   h1 {
     @apply text-4xl md:text-5xl lg:text-6xl;
   }
-  
+
   h2 {
     @apply text-3xl md:text-4xl;
   }
-  
+
   h3 {
     @apply text-2xl md:text-3xl;
   }
-  
+
   a:not([class]) {
-    @apply text-[var(--color-accent)] transition-colors 
+    @apply text-[var(--color-accent)] transition-colors
       duration-200 hover:text-[var(--color-text-primary)];
   }
-  
-  code {
-    @apply font-mono;
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 }
 
 /* Component styles */
 @layer components {
   .container-section {
-    @apply max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20;
+    @apply max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28;
   }
-  
+
   .section-heading {
-    @apply font-serif text-3xl md:text-4xl font-bold mb-8 relative
-      after:content-[''] after:absolute after:left-0 after:bottom-0
+    @apply font-serif text-3xl md:text-4xl font-bold relative pb-4
+      after:content-[''] after:absolute after:bottom-0
       after:h-1 after:w-16 after:bg-[var(--color-accent)];
   }
-  
+
+  .skip-link {
+    @apply fixed left-4 top-2 z-[60] -translate-y-20 rounded-md px-4 py-3 font-medium
+      bg-[var(--color-accent)] text-[var(--color-on-accent)] focus:translate-y-0;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center px-5 py-2
-      rounded-md font-medium transition-all duration-200
-      transform hover:scale-105 focus:outline-none focus:ring-2
-      focus:ring-offset-2 focus:ring-[var(--color-accent)];
+    @apply inline-flex items-center justify-center min-h-11 px-5 py-2
+      rounded-md font-medium transition-colors duration-200;
   }
-  
+
   .btn-primary {
-    @apply btn bg-[var(--color-accent)] text-white;
+    @apply btn border-2 border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-on-accent)]
+      hover:bg-[var(--color-text-primary)] hover:border-[var(--color-text-primary)] hover:text-[var(--color-bg-primary)];
   }
-  
+
   .btn-outline {
     @apply btn border-2 border-[var(--color-accent)] text-[var(--color-accent)]
-      hover:bg-[var(--color-accent)] hover:text-white;
+      hover:bg-[var(--color-accent)] hover:text-[var(--color-on-accent)];
+  }
+
+  /* One choice out of a small set: skill categories and project filters */
+  .choice {
+    @apply inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full text-sm font-medium
+      transition-colors duration-200 text-[var(--color-text-secondary)]
+      hover:text-[var(--color-text-primary)]
+      aria-pressed:bg-[var(--color-accent)] aria-pressed:text-[var(--color-on-accent)];
+  }
+
+  .tag {
+    @apply px-2 py-1 text-xs bg-[var(--color-bg-primary)] rounded-full text-[var(--color-text-secondary)];
+  }
+
+  .field {
+    @apply w-full min-h-11 px-4 py-2 rounded-md border border-[var(--color-rule)]
+      bg-[var(--color-bg-primary)] text-[var(--color-text-primary)];
   }
 }
 

@@ -12,6 +12,11 @@ export default {
           medium: '#C7B198',
           dark: '#85694F',
           accent: '#A47551',
+          // Text-safe shades of the same browns (4.5:1 or better on light and cream)
+          roast: '#85512C',
+          mocha: '#6B5039',
+          espresso: '#4A3423',
+          rule: '#8A6E52',
         },
         // Bourbon theme (dark mode)
         bourbon: {
@@ -20,27 +25,13 @@ export default {
           medium: '#5E442F',
           amber: '#C67D30',
           glow: '#E8A95C',
+          oak: '#DDBE97',
+          rule: '#A07C58',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
         serif: ['Merriweather', 'Georgia', 'serif'],
-        mono: ['Fira Code', 'monospace'],
-      },
-      animation: {
-        'grow': 'grow 3s ease-out forwards',
-        'fadeIn': 'fadeIn 0.5s ease-in forwards',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-      },
-      keyframes: {
-        grow: {
-          '0%': { height: '0%' },
-          '100%': { height: '100%' },
-        },
-        fadeIn: {
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
-        },
       },
     },
   },

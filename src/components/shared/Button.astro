@@ -26,29 +26,29 @@ const {
 const variants = {
   primary: 'btn-primary',
   outline: 'btn-outline',
-  ghost: 'bg-transparent text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]'
+  ghost: 'btn bg-transparent text-[var(--color-text-primary)] hover:bg-[var(--color-bg-secondary)]'
 };
 
 // Size styles
 const sizes = {
-  sm: 'text-sm px-3 py-1',
-  md: 'px-5 py-2',
-  lg: 'text-lg px-6 py-3'
+  sm: 'text-sm',
+  md: '',
+  lg: 'text-lg'
 };
 
-const classes = `btn ${variants[variant]} ${sizes[size]} ${className}`;
+const classes = [variants[variant], sizes[size], className];
 ---
 
 {
   href ? (
-    <a href={href} class={classes} target={target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} {...rest}>
-      {icon && <span class="mr-2" set:html={icon} />}
+    <a href={href} class:list={classes} target={target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} {...rest}>
+      {icon && <span class="mr-2" aria-hidden="true" set:html={icon} />}
       <span>{text}</span>
       <slot />
     </a>
   ) : (
-    <button type={type} class={classes} {...rest}>
-      {icon && <span class="mr-2" set:html={icon} />}
+    <button type={type} class:list={classes} {...rest}>
+      {icon && <span class="mr-2" aria-hidden="true" set:html={icon} />}
       <span>{text}</span>
       <slot />
     </button>

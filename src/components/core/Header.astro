@@ -3,13 +3,13 @@ import ThemeToggle from '../interactive/ThemeToggle.astro';
 import Navigation from './Navigation.astro';
 ---
 
-<header class="sticky top-0 z-50 bg-[var(--color-bg-primary)] shadow-sm transition-theme">
+<header class="sticky top-0 z-50 bg-[var(--color-bg-primary)] border-b border-[var(--color-bg-secondary)] transition-theme">
   <div class="container mx-auto px-4 h-16 flex items-center justify-between">
-    <a href="/" class="text-[var(--color-text-primary)] flex items-center space-x-2 font-serif font-bold text-xl">
-      <span>Mikey Roush</span>
+    <a href="/" class="text-[var(--color-text-primary)] flex items-center min-h-11 font-serif font-bold text-xl whitespace-nowrap">
+      Mikey Roush
     </a>
-    
-    <div class="flex items-center space-x-4">
+
+    <div class="flex items-center gap-2 lg:gap-4">
       <Navigation />
       <ThemeToggle />
     </div>
