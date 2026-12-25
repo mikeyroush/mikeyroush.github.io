@@ -36,8 +36,6 @@ function activateTreasureHunt() {
   if (treasureHuntActive) return;
   treasureHuntActive = true;
   
-  console.log('🎮 Konami code activated! Treasure hunt mode ON');
-  
   // Create treasure hunt UI
   createTreasureHuntUI();
   
@@ -91,8 +89,10 @@ function generateHiddenItems() {
       const randomSection = sections[Math.floor(Math.random() * sections.length)];
       
       // Create the item element
-      const treasureItem = document.createElement('div');
-      treasureItem.className = `hidden-treasure ${item.type} absolute transition-opacity duration-300 opacity-0 cursor-pointer hover:scale-125 transform transition-transform`;
+      const treasureItem = document.createElement('button');
+      treasureItem.type = 'button';
+      treasureItem.setAttribute('aria-label', `Collect ${item.type}`);
+      treasureItem.className = `hidden-treasure ${item.type} absolute flex h-11 w-11 items-center justify-center transition duration-300 opacity-0 hover:scale-125`;
       treasureItem.style.left = `${Math.random() * 80 + 10}%`; // Random position (10% to 90%)
       treasureItem.style.top = `${Math.random() * 80 + 10}%`;  // Random position (10% to 90%)
       treasureItem.innerHTML = item.emoji;
@@ -110,7 +110,7 @@ function generateHiddenItems() {
       // Add to the page and make visible
       randomSection.appendChild(treasureItem);
       setTimeout(() => {
-        treasureItem.classList.add('opacity-100');
+        treasureItem.classList.remove('opacity-0');
       }, Math.random() * 1000); // Staggered appearance
     }
   });
