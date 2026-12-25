@@ -1,0 +1,52 @@
+---
+// Coffee is the light theme and bourbon is the dark one. The button names the drink you'd switch to.
+---
+
+<button type="button" class="switch">
+  <span class="to-bourbon"><span class="drink drink-bourbon" aria-hidden="true"></span>Switch to bourbon</span>
+  <span class="to-coffee"><span class="drink drink-coffee" aria-hidden="true"></span>Switch to coffee</span>
+</button>
+
+<style>
+  .switch {
+    display: none;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 1rem/1.4 var(--sans);
+    cursor: pointer;
+  }
+
+  :global(.js) .switch {
+    display: inline-block;
+  }
+
+  .switch > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .switch:hover > span {
+    text-decoration-thickness: 3px;
+  }
+
+  .to-coffee,
+  :global(.theme-bourbon) .to-bourbon {
+    display: none !important;
+  }
+
+  :global(.theme-bourbon) .to-coffee {
+    display: inline-flex !important;
+  }
+</style>
+
+<script>
+  import { setTheme } from '../scripts/theme.js';
+
+  document.querySelectorAll('.switch').forEach((button) => button.addEventListener('click', setTheme));
+</script>

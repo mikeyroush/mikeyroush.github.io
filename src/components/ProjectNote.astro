@@ -1,0 +1,29 @@
+---
+interface Props {
+  project: { title: string; made: string; text: string; href: string };
+}
+const { project } = Astro.props;
+---
+
+<div class="note">
+  <h3><a href={project.href}>{project.title}</a></h3>
+  <p class="made">{project.made}</p>
+  <p>{project.text}</p>
+</div>
+
+<style>
+  h3 {
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+    line-height: 1.12;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+
+  .made {
+    margin-block: 0.5rem 0.875rem;
+    font-weight: 600;
+  }
+</style>

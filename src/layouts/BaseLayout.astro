@@ -1,83 +1,77 @@
 ---
 import '../styles/global.css';
-import Header from '../components/core/Header.astro';
-import Footer from '../components/core/Footer.astro';
+import { getImage } from 'astro:assets';
+import coffee from '../assets/images/coffee.png';
+import bourbon from '../assets/images/bourbon.png';
 
 interface Props {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   image?: string;
 }
 
-const { 
-  title = 'Mikey Roush | Senior Software Developer',
-  description = 'Portfolio of Mikey Roush, Senior Software Developer, people manager, and delivery lead.',
-  image = '/images/og-image.png',
+const {
+  title = 'Michael Roush | Senior Software Developer',
+  description = 'Michael Roush leads software teams at Frogslayer and still writes code. Work history, side projects and how to reach him.',
+  image = '/images/og-image.jpg',
 } = Astro.props;
+
+// Fixed on purpose: the Pages build passes its own --site, which can be plain http
+const SITE = 'https://mikeyroush.com';
+const pageUrl = new URL(Astro.url.pathname, SITE);
+const imageUrl = new URL(image, SITE);
+
+const mug = await getImage({ src: coffee, height: 120, format: 'webp' });
+const glass = await getImage({ src: bourbon, height: 120, format: 'webp' });
+const bicycle = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="7" cy="16" r="6"/><circle cx="25" cy="16" r="6"/><path d="M7 16 12 7h9l-6 9zM15 16 11 4M8.500 4h5M25 16 20 3h4"/></svg>')}`;
+const drinks = `--mug: url(${mug.src}); --glass: url(${glass.src}); --bicycle: url("${bicycle}")`;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="theme-coffee" style={drinks}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={pageUrl} />
+    <meta name="theme-color" content="#2A1710" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={Astro.url} />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.url)} />
-    
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Michael Roush, Senior Software Developer" />
+
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={Astro.url} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.url)} />
-    
-    <!-- Font preloads -->
-    <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Fira+Code&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Fira+Code&display=swap"
-        rel="stylesheet"
-        type="text/css"
-      />
-    </noscript>
-    
-    <!-- Default theme -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Pick the drink before first paint: the saved one, else coffee until five and bourbon after -->
     <script is:inline>
-      // Check for saved theme preference or set default
-      const getTheme = () => {
-        if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-          return localStorage.getItem('theme');
-        }
-        return 'coffee'; // default theme
+      window.applyTheme = (theme) => {
+        const root = document.documentElement;
+        root.classList.remove('theme-coffee', 'theme-bourbon');
+        root.classList.add(`theme-${theme}`);
+        document.querySelector('meta[name="theme-color"]').content = theme === 'bourbon' ? '#D9852B' : '#2A1710';
       };
-      
-      const theme = getTheme();
-      document.documentElement.classList.add(`theme-${theme}`);
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem('theme'); } catch { /* storage is blocked: use the default */ }
+      const hour = new Date().getHours();
+      window.applyTheme(savedTheme ?? (hour >= 5 && hour < 17 ? 'coffee' : 'bourbon'));
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
-    <div class="flex flex-col min-h-screen">
-      <Header />
-      <main class="flex-grow">
-        <slot />
-      </main>
-      <Footer />
-    </div>
-    
+    <a href="#main" class="skip-link">Skip to content</a>
+    <slot />
+
     <!-- Easter Egg Detection Script -->
     <script>
       import '../scripts/easteregg.js';
