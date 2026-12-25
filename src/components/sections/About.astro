@@ -1,8 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import SectionHeading from '../shared/SectionHeading.astro';
+import hiking from '../../assets/images/hiking.jpg';
 ---
 
-<section id="about" class="bg-[var(--color-bg-primary)] py-20 transition-theme">
+<section id="about" class="bg-[var(--color-bg-primary)] transition-theme">
   <div class="container-section">
     <SectionHeading 
       title="About Me" 
@@ -24,42 +26,37 @@ import SectionHeading from '../shared/SectionHeading.astro';
         </p>
         
         <div class="mt-8">
-          <h3 class="text-xl font-bold mb-3 text-[var(--color-text-primary)]">When I'm not coding...</h3>
-          <div class="flex flex-wrap gap-4">
+          <h3 class="!text-xl font-bold mb-3 text-[var(--color-text-primary)]">When I'm not coding...</h3>
+          <div class="flex flex-wrap gap-3">
             <div class="flex items-center bg-[var(--color-bg-secondary)] px-4 py-2 rounded-full">
-              <span class="mr-2">☕</span>
+              <span class="mr-2" aria-hidden="true">☕</span>
               <span class="text-[var(--color-text-secondary)]">Coffee Enthusiast</span>
             </div>
             <div class="flex items-center bg-[var(--color-bg-secondary)] px-4 py-2 rounded-full">
-              <span class="mr-2">🥃</span>
+              <span class="mr-2" aria-hidden="true">🥃</span>
               <span class="text-[var(--color-text-secondary)]">Bourbon Taster</span>
             </div>
             <div class="flex items-center bg-[var(--color-bg-secondary)] px-4 py-2 rounded-full">
-              <span class="mr-2">🚲</span>
+              <span class="mr-2" aria-hidden="true">🚲</span>
               <span class="text-[var(--color-text-secondary)]">Cycling</span>
             </div>
             <div class="flex items-center bg-[var(--color-bg-secondary)] px-4 py-2 rounded-full">
-              <span class="mr-2">🥾</span>
+              <span class="mr-2" aria-hidden="true">🥾</span>
               <span class="text-[var(--color-text-secondary)]">Hiking</span>
             </div>
           </div>
         </div>
       </div>
       
-      <div class="relative">
-        <div class="w-full h-[400px] bg-[var(--color-bg-secondary)] rounded-lg overflow-hidden shadow-xl">
-          <!-- Hiking photo -->
-          <img 
-            src="/images/background3.jpg" 
-            alt="Mikey Roush hiking"
-            class="w-full h-full object-cover"
-          />
-        </div>
-        
-        <!-- Decorative element -->
-        <div class="absolute -bottom-6 -left-6 w-1/2 h-24 bg-[var(--color-accent)] opacity-20 rounded-lg"></div>
-        <div class="absolute -top-6 -right-6 w-1/3 h-24 bg-[var(--color-accent)] opacity-20 rounded-lg"></div>
-      </div>
+      <Image
+        src={hiking}
+        alt="Mikey Roush hiking with two friends, snowy mountains behind them"
+        width={1100}
+        height={825}
+        widths={[480, 800, 1100]}
+        sizes="(min-width: 768px) 528px, calc(100vw - 2rem)"
+        class="w-full h-80 md:h-[420px] object-cover rounded-lg"
+      />
     </div>
   </div>
 </section>

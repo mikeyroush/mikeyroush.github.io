@@ -1,63 +1,46 @@
 ---
-// Theme toggle for coffee/bourbon modes
+// Theme toggle for coffee (light) and bourbon (dark). It shows the drink you would switch to.
+import { Image } from 'astro:assets';
+import coffee from '../../assets/images/coffee.png';
+import bourbon from '../../assets/images/bourbon.png';
 ---
 
 <button
   id="theme-toggle"
-  aria-label="Toggle theme"
-  class="relative flex items-center justify-center w-10 h-10 rounded-full transition-colors hover:bg-[var(--color-bg-secondary)]"
+  type="button"
+  aria-label="Bourbon (dark) theme"
+  aria-pressed="false"
+  class="relative flex items-center justify-center w-11 h-11 rounded-full transition-colors hover:bg-[var(--color-bg-secondary)]"
 >
-  <!-- Coffee Icon (Light Mode) - Custom PNG -->
-  <img 
-    src="/images/icons/coffee.png" 
-    alt="Coffee Theme Icon" 
-    class="w-5 h-5 theme-coffee-icon absolute transition-opacity duration-300"
-    data-theme-coffee
-  />
-  
-  <!-- Bourbon Icon (Dark Mode) - Custom PNG -->
-  <img 
-    src="/images/icons/bourbon.png" 
-    alt="Bourbon Theme Icon" 
-    class="w-5 h-5 theme-bourbon-icon absolute transition-opacity duration-300"
-    data-theme-bourbon
-  />
+  <Image src={bourbon} alt="" height={48} loading="eager" class="icon-bourbon h-6 w-auto" />
+  <Image src={coffee} alt="" height={48} loading="eager" class="icon-coffee h-6 w-auto" />
 </button>
 
+<style is:global>
+  .icon-coffee,
+  .theme-bourbon .icon-bourbon {
+    display: none;
+  }
+
+  .theme-bourbon .icon-coffee {
+    display: block;
+  }
+</style>
+
 <script>
-  const themeToggle = document.getElementById('theme-toggle');
-  const coffeeIcon = document.querySelector('[data-theme-coffee]');
-  const bourbonIcon = document.querySelector('[data-theme-bourbon]');
-  
-  // Initialize theme state
-  function updateThemeDisplay() {
-    const currentTheme = localStorage.getItem('theme') || 'coffee';
-    document.documentElement.className = '';
-    document.documentElement.classList.add(`theme-${currentTheme}`);
-    
-    // Toggle icon visibility
-    if (coffeeIcon && bourbonIcon) {
-      if (currentTheme === 'coffee') {
-        coffeeIcon.classList.add('opacity-0');
-        bourbonIcon.classList.remove('opacity-0');
-      } else {
-        coffeeIcon.classList.remove('opacity-0');
-        bourbonIcon.classList.add('opacity-0');
-      }
+  const toggle = document.getElementById('theme-toggle');
+  const isBourbon = () => document.documentElement.classList.contains('theme-bourbon');
+  const sync = () => toggle?.setAttribute('aria-pressed', String(isBourbon()));
+
+  sync();
+  toggle?.addEventListener('click', () => {
+    const theme = isBourbon() ? 'coffee' : 'bourbon';
+    (window as unknown as { applyTheme: (theme: string) => void }).applyTheme(theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Storage is blocked: the theme still changes for this visit
     }
-  }
-  
-  // Set initial state
-  updateThemeDisplay();
-  
-  // Toggle theme
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const currentTheme = localStorage.getItem('theme') || 'coffee';
-      const newTheme = currentTheme === 'coffee' ? 'bourbon' : 'coffee';
-      
-      localStorage.setItem('theme', newTheme);
-      updateThemeDisplay();
-    });
-  }
+    sync();
+  });
 </script>

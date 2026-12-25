@@ -1,62 +1,59 @@
 ---
+import type { ImageMetadata } from 'astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import Card from '../shared/Card.astro';
 import Button from '../shared/Button.astro';
 import { projectsData } from '../../data/projects.js';
 
-// Starting with only featured projects
-const featuredProjects = projectsData.filter(project => project.featured);
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/*.{png,jpg}', { eager: true });
+const imageFor = (file: string) => {
+  const found = images[`../../assets/images/${file}`];
+  if (!found) throw new Error(`Project image not found: src/assets/images/${file}`);
+  return found.default;
+};
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'web', label: 'Web' },
+  { id: 'mobile', label: 'Mobile' },
+  { id: 'other', label: 'Other' },
+];
+// Everything that isn't web or mobile (games, systems, algorithms) is "Other"
+const groupOf = (category: string) => (['web', 'mobile'].includes(category) ? category : 'other');
 ---
 
-<section id="projects" class="bg-[var(--color-bg-secondary)] py-20 transition-theme">
+<section id="projects" class="bg-[var(--color-bg-secondary)] transition-theme">
   <div class="container-section">
-    <SectionHeading 
-      title="Project Showcase" 
+    <SectionHeading
+      title="Project Showcase"
       subtitle="A selection of my projects spanning web, mobile, and software development."
     />
-    
+
     <!-- Project Categories -->
-    <div class="flex justify-center mb-8">
-      <div class="inline-flex bg-[var(--color-bg-primary)] p-1 rounded-full">
-        <button 
-          class="project-filter px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 bg-[var(--color-accent)] text-white"
-          data-filter="all"
-        >
-          All
-        </button>
-        <button 
-          class="project-filter px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 hover:bg-[var(--color-accent)] hover:text-white"
-          data-filter="web"
-        >
-          Web
-        </button>
-        <button 
-          class="project-filter px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 hover:bg-[var(--color-accent)] hover:text-white"
-          data-filter="mobile"
-        >
-          Mobile
-        </button>
-        <button 
-          class="project-filter px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 hover:bg-[var(--color-accent)] hover:text-white"
-          data-filter="other"
-        >
-          Other
-        </button>
+    <div class="project-controls hidden justify-center mb-8">
+      <div class="inline-flex bg-[var(--color-bg-primary)] p-1 rounded-full" role="group" aria-label="Filter projects">
+        {filters.map(({ id, label }) => (
+          <button type="button" class="project-filter choice" data-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
+            {label}
+          </button>
+        ))}
       </div>
     </div>
-    
-    <!-- Projects Grid -->
+    <p id="project-count" class="sr-only" role="status"></p>
+
+    <!-- Projects Grid: every project is in the page; the script only hides cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
-      {featuredProjects.map((project) => (
+      {projectsData.map((project) => (
         <Card
           title={project.title}
           description={project.description}
-          image={project.image}
+          image={imageFor(project.image)}
           tags={project.technologies}
-          className={`project-card ${project.category}`}
-          data-category={project.category}
+          class="project-card"
+          data-group={groupOf(project.category)}
+          data-featured={String(project.featured)}
         >
-          <div class="flex mt-4 space-x-3">
+          <div class="mt-auto flex flex-wrap gap-3 pt-5">
             {project.links.code && (
               <Button
                 text="View Code"
@@ -64,7 +61,8 @@ const featuredProjects = projectsData.filter(project => project.featured);
                 variant="outline"
                 size="sm"
                 target="_blank"
-                icon={`<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>`}
+                aria-label={`View Code: ${project.title}`}
+                icon={`<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>`}
               />
             )}
             {project.links.live && (
@@ -74,146 +72,73 @@ const featuredProjects = projectsData.filter(project => project.featured);
                 variant="primary"
                 size="sm"
                 target="_blank"
-                icon={`<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"></path></svg>`}
+                aria-label={`Live Demo: ${project.title}`}
+                icon={`<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"></path></svg>`}
               />
             )}
           </div>
         </Card>
       ))}
     </div>
-    
+
     <!-- Load More Button -->
-    <div class="flex justify-center mt-10">
-      <Button
-        text="View More Projects"
-        id="load-more-projects"
-        variant="primary"
-      />
+    <div class="project-controls hidden justify-center mt-10">
+      <Button text="View More Projects" id="load-more-projects" variant="primary" aria-expanded="false" aria-controls="projects-grid" />
     </div>
   </div>
 </section>
 
+<style is:global>
+  .js .project-controls {
+    display: flex;
+  }
+
+  /* Before the script runs, show what it will show, so the page doesn't jump */
+  .js #projects-grid:not([data-ready]) .project-card[data-featured='false'],
+  .project-card[hidden],
+  #load-more-projects[hidden] {
+    display: none;
+  }
+</style>
+
 <script>
-  import { projectsData } from '../../data/projects.js';
-  
-  document.addEventListener('DOMContentLoaded', () => {
-    // Project filtering
-    const filterButtons = document.querySelectorAll('.project-filter');
-    const projectsGrid = document.getElementById('projects-grid');
-    const loadMoreButton = document.getElementById('load-more-projects');
-    
-    let currentFilter = 'all';
-    let showingAllProjects = false;
-    
-    // Initialize with featured projects
-    let displayedProjects = projectsData.filter(project => project.featured);
-    
-    // Filter click handler
-    filterButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        // Update active filter
-        filterButtons.forEach(btn => {
-          btn.classList.remove('bg-[var(--color-accent)]', 'text-white');
-        });
-        button.classList.add('bg-[var(--color-accent)]', 'text-white');
-        
-        // Get filter value
-        currentFilter = button.dataset.filter;
-        
-        // Filter and update projects
-        updateProjectsDisplay();
-      });
+  const grid = document.getElementById('projects-grid') as HTMLElement;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.project-card')];
+  const filterButtons = [...document.querySelectorAll<HTMLButtonElement>('.project-filter')];
+  const more = document.getElementById('load-more-projects') as HTMLButtonElement;
+  const count = document.getElementById('project-count') as HTMLElement;
+
+  let filter = 'all';
+  let expanded = false;
+
+  function update(announce = true) {
+    cards.forEach((card) => {
+      const { group, featured } = card.dataset;
+      // A chosen category shows all of its projects; "All" starts with the featured ones
+      card.hidden = filter === 'all' ? !expanded && featured !== 'true' : group !== filter;
     });
-    
-    // Load more button
-    if (loadMoreButton) {
-      loadMoreButton.addEventListener('click', () => {
-        showingAllProjects = !showingAllProjects;
-        updateProjectsDisplay();
-        
-        // Update button text
-        const buttonText = loadMoreButton.querySelector('span');
-        if (buttonText) {
-          buttonText.textContent = showingAllProjects ? 'Show Less' : 'View More Projects';
-        }
-      });
+    filterButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+    more.hidden = filter !== 'all';
+    more.setAttribute('aria-expanded', String(expanded));
+    const label = more.querySelector('span');
+    if (label) label.textContent = expanded ? 'Show Less' : 'View More Projects';
+    grid.dataset.ready = '';
+    if (announce) {
+      const shown = cards.filter((card) => !card.hidden).length;
+      count.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'} shown`;
     }
-    
-    function updateProjectsDisplay() {
-      // Determine which projects to show
-      displayedProjects = showingAllProjects ? projectsData : projectsData.filter(project => project.featured);
-      
-      // Apply filter if not showing all
-      if (currentFilter !== 'all') {
-        displayedProjects = displayedProjects.filter(project => project.category === currentFilter);
-      }
-      
-      // Clear the grid
-      if (projectsGrid) {
-        projectsGrid.innerHTML = '';
-        
-        // Add projects to grid
-        displayedProjects.forEach(project => {
-          const card = createProjectCard(project);
-          projectsGrid.appendChild(card);
-        });
-      }
-    }
-    
-    function createProjectCard(project) {
-      // Create project card dynamically
-      const card = document.createElement('div');
-      card.className = `project-card ${project.category} bg-[var(--color-bg-secondary)] rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300`;
-      card.dataset.category = project.category;
-      
-      const imageHtml = project.image ? 
-        `<div class="relative h-48 overflow-hidden">
-          <img src="${project.image}" alt="${project.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </div>` : '';
-      
-      const tagsHtml = project.technologies.length > 0 ?
-        `<div class="flex flex-wrap gap-2 mt-4">
-          ${project.technologies.map(tag => 
-            `<span class="px-2 py-1 text-xs bg-[var(--color-bg-primary)] rounded-full text-[var(--color-text-secondary)]">${tag}</span>`
-          ).join('')}
-        </div>` : '';
-      
-      const buttonsHtml = `
-        <div class="flex mt-4 space-x-3">
-          ${project.links.code ? 
-            `<a href="${project.links.code}" target="_blank" rel="noopener noreferrer" 
-              class="inline-flex items-center justify-center px-3 py-1 text-sm rounded-md font-medium transition-all duration-200
-              border-2 border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
-              </svg>
-              View Code
-            </a>` : ''
-          }
-          ${project.links.live ? 
-            `<a href="${project.links.live}" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center px-3 py-1 text-sm rounded-md font-medium transition-all duration-200
-              bg-[var(--color-accent)] text-white transform hover:scale-105">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"></path>
-              </svg>
-              Live Demo
-            </a>` : ''
-          }
-        </div>
-      `;
-      
-      card.innerHTML = `
-        ${imageHtml}
-        <div class="p-6">
-          <h3 class="text-[var(--color-text-primary)] text-xl font-bold mb-2">${project.title}</h3>
-          <p class="text-[var(--color-text-secondary)] mb-4">${project.description}</p>
-          ${tagsHtml}
-          ${buttonsHtml}
-        </div>
-      `;
-      
-      return card;
-    }
+  }
+
+  filterButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      filter = button.dataset.filter ?? 'all';
+      update();
+    }),
+  );
+  more.addEventListener('click', () => {
+    expanded = !expanded;
+    update();
+    if (!expanded) more.scrollIntoView({ block: 'center' });
   });
+  update(false);
 </script>
