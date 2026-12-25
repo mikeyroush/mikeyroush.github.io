@@ -1,258 +1,282 @@
 ---
 import { skillsData } from '../../data/skills.js';
 
-// Processing the data for D3
-const categories = Object.keys(skillsData);
+const categories = Object.entries(skillsData);
+const years = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
 ---
 
-<div class="skills-visualization relative w-full h-[600px] bg-[var(--color-bg-primary)] rounded-lg overflow-hidden">
-  <div class="absolute inset-0 transition-theme" id="skills-container"></div>
-  
-  <!-- Category tabs -->
-  <div class="skills-tabs absolute top-4 left-0 right-0 flex justify-center gap-2 z-10 flex-wrap px-4">
-    {categories.map((category) => (
-      <button 
-        class="skill-tab px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200 bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-accent)] hover:text-white data-[active=true]:bg-[var(--color-accent)] data-[active=true]:text-white"
-        data-category={category}
-        data-active={category === categories[0]}
+<div class="skills-visualization">
+  <div class="skills-tabs hidden flex-wrap justify-center gap-2" role="group" aria-label="Skill category">
+    {categories.map(([key, category], index) => (
+      <button
+        type="button"
+        class="skill-tab choice bg-[var(--color-bg-secondary)]"
+        data-category={key}
+        aria-pressed={index === 0 ? 'true' : 'false'}
       >
-        <span class="mr-2">{skillsData[category].icon}</span>
-        {skillsData[category].name}
+        <span class="mr-2" aria-hidden="true">{category.icon}</span>
+        {category.name}
       </button>
     ))}
   </div>
 
-  <!-- Skill detail modal -->
-  <div id="skill-detail-modal" class="fixed hidden inset-0 z-50">
-    <div class="absolute inset-0 bg-black bg-opacity-50" id="modal-backdrop"></div>
-    <div class="relative z-10 max-w-md mx-auto mt-32 bg-[var(--color-bg-primary)] rounded-lg shadow-xl p-6">
-      <button id="close-modal" class="absolute top-2 right-2 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] text-xl">
-        &times;
-      </button>
-      <h3 id="modal-skill-name" class="text-xl font-bold text-[var(--color-text-primary)] mb-2"></h3>
-      <div class="flex items-center mb-3">
-        <div class="w-full bg-gray-200 rounded-full h-2.5">
-          <div id="modal-skill-level" class="bg-[var(--color-accent)] h-2.5 rounded-full"></div>
-        </div>
-        <span id="modal-skill-level-text" class="ml-2 text-sm font-medium text-[var(--color-text-secondary)]"></span>
-      </div>
-      <p id="modal-skill-experience" class="text-[var(--color-text-secondary)] mb-3"></p>
-      <p class="text-[var(--color-text-secondary)] text-sm">Click and drag the bubbles to interact with the visualization.</p>
-    </div>
-  </div>
-  
-  <!-- Legend for skill level -->
-  <div class="absolute bottom-4 left-4 bg-[var(--color-bg-secondary)] p-2 rounded-lg shadow-sm z-10">
-    <div class="text-xs font-medium text-[var(--color-text-secondary)] mb-1">Skill Level</div>
-    <div class="flex items-center gap-2">
-      <span class="block w-3 h-3 rounded-full bg-red-300"></span>
-      <span class="text-xs">Beginner</span>
-      <span class="block w-3 h-3 rounded-full bg-yellow-300 ml-2"></span>
-      <span class="text-xs">Intermediate</span>
-      <span class="block w-3 h-3 rounded-full bg-green-300 ml-2"></span>
-      <span class="text-xs">Advanced</span>
-    </div>
+  <!-- Every category is in the page as plain lists; the script turns the chosen one into bubbles -->
+  {categories.map(([key, category]) => (
+    <section class="skill-panel mt-6" data-category={key} aria-label={`${category.name} skills`}>
+      <h3 class="panel-title !text-xl text-center mb-4">{category.name}</h3>
+      <ul class="skill-field relative flex flex-wrap justify-center gap-3">
+        {category.skills.map((skill) => (
+          <li class="skill-node">
+            <button
+              type="button"
+              class:list={['skill-bubble', skill.level >= 80 && 'is-advanced']}
+              data-name={skill.name}
+              data-level={skill.level}
+              data-years={years(skill.years)}
+            >
+              <span class="font-bold leading-tight">{skill.name.split('/').map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</span>
+              <span class="text-xs">{years(skill.years)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[var(--color-text-secondary)]">
+    <span class="flex items-center gap-2"><span class="swatch is-advanced" aria-hidden="true"></span>Advanced</span>
+    <span class="flex items-center gap-2"><span class="swatch" aria-hidden="true"></span>Intermediate</span>
+    <span class="skill-hint hidden">Select a bubble for details<span class="drag-hint">, or drag it around</span>.</span>
   </div>
 
-  <!-- Instruction tooltip -->
-  <div class="absolute bottom-4 right-4 bg-[var(--color-bg-secondary)] p-2 rounded-lg shadow-sm z-10 text-xs text-[var(--color-text-secondary)]">
-    Click on any bubble for details
-  </div>
+  <dialog
+    id="skill-detail"
+    aria-labelledby="skill-detail-name"
+    class="w-[min(28rem,calc(100vw-2rem))] rounded-lg p-6 bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] shadow-xl"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <h3 id="skill-detail-name" class="!text-xl pt-2"></h3>
+      <form method="dialog">
+        <button aria-label="Close" class="flex h-11 w-11 -mr-2 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)]">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </form>
+    </div>
+    <div class="mt-3 flex items-center gap-3">
+      <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-bg-secondary)]" aria-hidden="true">
+        <div id="skill-detail-bar" class="h-full rounded-full bg-[var(--color-accent)]"></div>
+      </div>
+      <span id="skill-detail-level" class="text-sm font-medium tabular-nums"></span>
+    </div>
+    <p id="skill-detail-years" class="mt-3 text-[var(--color-text-secondary)]"></p>
+  </dialog>
 </div>
 
-<script>
-  import * as d3 from 'd3';
-  import { skillsData } from '../../data/skills.js';
-  
-  document.addEventListener('DOMContentLoaded', () => {
-    // Modal elements
-    const modal = document.getElementById('skill-detail-modal');
-    const modalName = document.getElementById('modal-skill-name');
-    const modalLevel = document.getElementById('modal-skill-level');
-    const modalLevelText = document.getElementById('modal-skill-level-text');
-    const modalExperience = document.getElementById('modal-skill-experience');
-    const closeModal = document.getElementById('close-modal');
-    const modalBackdrop = document.getElementById('modal-backdrop');
-    
-    // Close modal on button click or backdrop click
-    if (closeModal) closeModal.addEventListener('click', () => modal?.classList.add('hidden'));
-    if (modalBackdrop) modalBackdrop.addEventListener('click', () => modal?.classList.add('hidden'));
-    
-    // Convert the skills data to a format suitable for D3
-    const categories = Object.keys(skillsData);
-    const firstCategory = categories[0];
-    
-    // Initialize visualization
-    initializeVisualization(firstCategory);
-    
-    // Add event listeners to tabs
-    document.querySelectorAll('.skill-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        const category = tab.dataset.category;
-        if (!category) return;
-        
-        // Update active state
-        document.querySelectorAll('.skill-tab').forEach(t => t.setAttribute('data-active', 'false'));
-        tab.setAttribute('data-active', 'true');
-        
-        // Clear and redraw visualization
-        document.getElementById('skills-container').innerHTML = '';
-        initializeVisualization(category);
-      });
-    });
-  });
-  
-  function initializeVisualization(category) {
-    const container = document.getElementById('skills-container');
-    if (!container) return;
-    
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    
-    // Create SVG
-    const svg = d3.select('#skills-container')
-      .append('svg')
-      .attr('width', width)
-      .attr('height', height);
-    
-    // Prepare data
-    const data = skillsData[category].skills.map(skill => ({
-      ...skill,
-      radius: 25 + (skill.level / 5), // Increased radius for better readability
-      color: getColorForLevel(skill.level)
-    }));
-    
-    // Create force simulation
-    const simulation = d3.forceSimulation(data)
-      .force('charge', d3.forceManyBody().strength(150)) // Increased repulsion
-      .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collision', d3.forceCollide().radius(d => d.radius + 15)) // Increased padding
-      .on('tick', ticked);
-    
-    // Create nodes
-    const node = svg.append('g')
-      .selectAll('g')
-      .data(data)
-      .enter()
-      .append('g')
-      .attr('class', 'skill-node cursor-pointer')
-      .call(d3.drag()
-        .on('start', dragstarted)
-        .on('drag', dragged)
-        .on('end', dragended))
-      .on('click', showSkillDetails);
-    
-    // Add hover effect to nodes
-    node.on('mouseover', function() {
-      // Expand circle
-      d3.select(this).select('circle').transition()
-        .duration(300)
-        .attr('r', d => d.radius * 1.1); // Expand on hover
-      
-      // Increase font size proportionally
-      d3.select(this).select('text:first-of-type').transition()
-        .duration(300)
-        .attr('font-size', d => Math.min(2.5 * (d.radius * 1.1) / (d.name.length), 16));
-        
-      d3.select(this).select('text:last-of-type').transition()
-        .duration(300)
-        .attr('font-size', '14px');
-    })
-    .on('mouseout', function() {
-      // Return circle to normal size
-      d3.select(this).select('circle').transition()
-        .duration(300)
-        .attr('r', d => d.radius);
-        
-      // Return font to normal size
-      d3.select(this).select('text:first-of-type').transition()
-        .duration(300)
-        .attr('font-size', d => Math.min(2.5 * d.radius / (d.name.length), 14));
-        
-      d3.select(this).select('text:last-of-type').transition()
-        .duration(300)
-        .attr('font-size', '12px');
-    });
-    
-    // Add circles to nodes
-    node.append('circle')
-      .attr('r', d => d.radius)
-      .attr('fill', d => d.color)
-      .attr('stroke', 'var(--color-accent)')
-      .attr('stroke-width', 2)
-      .attr('stroke-opacity', 0.5);
-    
-    // Add text to nodes (skill name) - increased font size
-    node.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('dy', '.3em')
-      .text(d => d.name)
-      .attr('fill', 'var(--color-text-primary)')
-      .attr('font-weight', 'bold')
-      .attr('font-size', d => Math.min(2.5 * d.radius / (d.name.length), 14))
-      .style('pointer-events', 'none');
-    
-    // Add text for experience years - increased font size
-    node.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('dy', '2em')
-      .text(d => `${d.years} yr${d.years > 1 ? 's' : ''}`)
-      .attr('fill', 'var(--color-text-secondary)')
-      .attr('font-size', '12px')
-      .style('pointer-events', 'none');
-    
-    // Function to show skill details in modal
-    function showSkillDetails(event, d) {
-      // Get modal elements
-      const modal = document.getElementById('skill-detail-modal');
-      const modalName = document.getElementById('modal-skill-name');
-      const modalLevel = document.getElementById('modal-skill-level');
-      const modalLevelText = document.getElementById('modal-skill-level-text');
-      const modalExperience = document.getElementById('modal-skill-experience');
-      
-      if (!modal || !modalName || !modalLevel || !modalLevelText || !modalExperience) return;
-      
-      // Fill modal with skill details
-      modalName.textContent = d.name;
-      modalLevel.style.width = `${d.level}%`;
-      modalLevelText.textContent = `${d.level}%`;
-      modalExperience.textContent = `Experience: ${d.years} year${d.years > 1 ? 's' : ''}`;
-      
-      // Show modal
-      modal.classList.remove('hidden');
-      
-      // Stop event propagation
-      event.stopPropagation();
-    }
-    
-    // Ticked function to update positions
-    function ticked() {
-      node.attr('transform', d => `translate(${d.x},${d.y})`);
-    }
-    
-    // Drag functions
-    function dragstarted(event, d) {
-      if (!event.active) simulation.alphaTarget(0.3).restart();
-      d.fx = d.x;
-      d.fy = d.y;
-    }
-    
-    function dragged(event, d) {
-      d.fx = event.x;
-      d.fy = event.y;
-    }
-    
-    function dragended(event, d) {
-      if (!event.active) simulation.alphaTarget(0);
-      d.fx = null;
-      d.fy = null;
-    }
-    
-    // Helper function to get color based on skill level
-    function getColorForLevel(level) {
-      if (level < 50) return '#F8D7DA'; // Beginner (light red)
-      if (level < 80) return '#FFF3CD'; // Intermediate (light yellow)
-      return '#D1E7DD'; // Advanced (light green)
+<style is:global>
+  .skill-bubble,
+  .swatch {
+    border: 2px solid var(--color-accent);
+    background: var(--color-bg-primary);
+  }
+
+  .skill-bubble.is-advanced,
+  .swatch.is-advanced {
+    background: var(--color-bg-secondary);
+    border-width: 4px;
+  }
+
+  .swatch {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+  }
+
+  .skill-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-primary);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .skill-bubble:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .js .skill-panel:not(.is-live),
+  .js .panel-title {
+    display: none;
+  }
+
+  .js .skills-tabs {
+    display: flex;
+  }
+
+  .js .skill-hint {
+    display: inline;
+  }
+
+  /* Dragging is off for touch, so a finger can scroll past the bubbles */
+  @media (pointer: coarse) {
+    .drag-hint {
+      display: none;
     }
   }
+
+  .is-live .skill-field {
+    display: block;
+  }
+
+  .is-live .skill-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .is-live .skill-bubble {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: inherit;
+  }
+
+  #skill-detail::backdrop {
+    background: rgb(20 12 4 / 0.6);
+  }
+</style>
+
+<script>
+  import { drag } from 'd3-drag';
+  import { forceCollide, forceSimulation, forceX, forceY } from 'd3-force';
+  import type { Simulation, SimulationNodeDatum } from 'd3-force';
+  import { select } from 'd3-selection';
+
+  interface Bubble extends SimulationNodeDatum {
+    el: HTMLElement;
+    r: number;
+  }
+
+  const GAP = 8;
+  const panels = [...document.querySelectorAll<HTMLElement>('.skill-panel')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.skill-tab')];
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let simulation: Simulation<Bubble, undefined> | undefined;
+
+  function show(category: string) {
+    simulation?.stop();
+    tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.category === category)));
+    panels.forEach((panel) => panel.classList.toggle('is-live', panel.dataset.category === category));
+
+    const field = document.querySelector<HTMLElement>('.is-live .skill-field');
+    if (!field) return;
+
+    const nodes: Bubble[] = [...field.querySelectorAll<HTMLElement>('.skill-node')].map((el) => {
+      const level = Number(el.querySelector<HTMLElement>('.skill-bubble')?.dataset.level);
+      // 70% is the lowest level listed; every bubble stays big enough for its label
+      return { el, r: 50 + (level - 70) * 0.4 };
+    });
+
+    const width = field.clientWidth;
+    // Enough room for the bubbles at any width, so they never pile up on a phone
+    const area = nodes.reduce((sum, node) => sum + (2 * node.r + GAP) ** 2, 0);
+    const height = Math.max(380, Math.ceil((area * 1.25) / Math.min(width, 640)));
+    field.style.height = `${height}px`;
+
+    nodes.forEach((node, i) => {
+      const angle = i * 2.4;
+      node.x = width / 2 + Math.cos(angle) * 30 * Math.sqrt(i);
+      node.y = height / 2 + Math.sin(angle) * 30 * Math.sqrt(i);
+      node.el.style.width = node.el.style.height = `${node.r * 2}px`;
+    });
+
+    const place = () => {
+      nodes.forEach((node) => {
+        node.x = Math.max(node.r, Math.min(width - node.r, node.x ?? 0));
+        node.y = Math.max(node.r, Math.min(height - node.r, node.y ?? 0));
+        node.el.style.transform = `translate(${node.x - node.r}px, ${node.y - node.r}px)`;
+      });
+    };
+
+    const running = forceSimulation(nodes)
+      .force('x', forceX<Bubble>(width / 2).strength(0.04))
+      .force('y', forceY<Bubble>(height / 2).strength(0.06))
+      .force('collide', forceCollide<Bubble>((node) => node.r + GAP / 2).iterations(4))
+      .stop();
+    simulation = running;
+
+    // Settle before showing, so nothing jumps; dragging is what sets the bubbles moving
+    for (let i = 0; i < 250; i++) {
+      running.tick();
+      place();
+    }
+    running.on('tick', place);
+
+    select(field)
+      .selectAll<HTMLElement, Bubble>('.skill-node')
+      .data(nodes)
+      .call(
+        drag<HTMLElement, Bubble>()
+          .container(field)
+          .clickDistance(6)
+          // A finger scrolls the page; dragging is for mouse and pen
+          .touchable(false)
+          .on('start', (_event, node) => {
+            node.fx = node.x;
+            node.fy = node.y;
+          })
+          .on('drag', (event, node) => {
+            node.fx = Math.max(node.r, Math.min(width - node.r, event.x));
+            node.fy = Math.max(node.r, Math.min(height - node.r, event.y));
+            if (calm.matches) {
+              running.alpha(0.3).tick(5);
+              place();
+            } else {
+              running.alphaTarget(0.3).restart();
+            }
+          })
+          .on('end', (_event, node) => {
+            running.alphaTarget(0);
+            node.fx = node.fy = null;
+          }),
+      );
+  }
+
+  tabs.forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.category ?? '')));
+
+  const current = () => tabs.find((tab) => tab.getAttribute('aria-pressed') === 'true')?.dataset.category ?? '';
+  show(current());
+
+  let lastWidth = window.innerWidth;
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    // Phones fire resize when the address bar hides; only a new width needs a new layout
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => show(current()), 150);
+  });
+
+  const dialog = document.getElementById('skill-detail') as HTMLDialogElement;
+  const part = (name: string) => document.getElementById(`skill-detail-${name}`) as HTMLElement;
+
+  document.querySelectorAll<HTMLButtonElement>('.skill-bubble').forEach((bubble) => {
+    bubble.addEventListener('click', () => {
+      part('name').textContent = bubble.dataset.name ?? '';
+      part('level').textContent = `${bubble.dataset.level}%`;
+      part('bar').style.width = `${bubble.dataset.level}%`;
+      part('years').textContent = `Experience: ${bubble.dataset.years}`;
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
 </script>

@@ -3,7 +3,7 @@ import tailwind from '@astrojs/tailwind';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://mikeyroush.github.io',
+  site: 'https://mikeyroush.com',
   integrations: [tailwind()],
   output: 'static',
   build: {
@@ -20,7 +20,7 @@ export default defineConfig({
       },
     },
     ssr: {
-      noExternal: ['gsap', 'd3'],
+      noExternal: ['d3-drag', 'd3-force', 'd3-selection'],
     },
   },
 });
