@@ -1,0 +1,43 @@
+<section class="words" aria-labelledby="outside-title">
+  <div>
+    <h2 id="outside-title">Off the clock</h2>
+    <p>Hiking, cycling, good coffee and bourbon.</p>
+  </div>
+  <figure>
+    <blockquote>You gotta do what you gotta do so you can do what you wanna do.</blockquote>
+    <figcaption>My dad</figcaption>
+  </figure>
+</section>
+
+<style>
+  .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 3rem clamp(2rem, 6vw, 6rem);
+    align-items: end;
+    padding: 0 var(--gutter) var(--section);
+  }
+
+  .words p {
+    margin-top: 1rem;
+    font-size: 1.1875rem;
+  }
+
+  blockquote {
+    max-width: 20ch;
+    font: 600 clamp(1.75rem, 4vw, 3.25rem)/1.18 var(--slab);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    color: var(--soft);
+  }
+
+  @media (max-width: 799px) {
+    .words {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

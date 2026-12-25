@@ -1,120 +1,37 @@
-// Project data for the portfolio section
-export const projectsData = [
-  {
-    id: "youtube-spotify",
-    title: "YouTube to Spotify Converter",
-    description: "Web app that extracts songs from YouTube playlists and creates matching Spotify playlists",
-    image: "youtube-spotify.png",
-    technologies: ["Angular", "TypeScript", "YouTube API", "Spotify API"],
-    category: "web",
-    featured: true,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/python-youtube-spotify"
-    }
-  },
-  {
-    id: "smart-glasses",
-    title: "Smart Glasses App",
-    description: "Flutter mobile application for controlling smart glasses with Bluetooth connectivity",
-    image: "smart-glasses.png",
-    technologies: ["Flutter", "Dart", "Bluetooth LE", "Firebase"],
-    category: "mobile",
-    featured: true,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/smart-glasses"
-    }
-  },
-  {
-    id: "portfolio",
-    title: "Portfolio Website",
-    description: "Personal portfolio website built with Astro, featuring interactive elements and responsive design",
-    image: "portfolio.jpg",
-    technologies: ["Astro", "TypeScript", "Tailwind CSS", "D3"],
-    category: "web",
-    featured: true,
-    links: {
-      live: "https://mikeyroush.com",
-      code: "https://github.com/mikeyroush/mikeyroush.github.io"
-    }
-  },
-  {
-    id: "space-invaders",
-    title: "Space Invaders Game",
-    description: "Classic arcade game recreation with modern web technologies",
-    image: "space-invaders.png",
-    technologies: ["JavaScript", "HTML Canvas", "CSS"],
-    category: "game",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/python-spaceInvaders"
-    }
-  },
-  {
-    id: "unix-shell",
-    title: "Unix Shell Implementation",
-    description: "Custom implementation of a Unix shell with support for basic commands and piping",
-    image: "unix-shell.png",
-    technologies: ["C", "Unix", "System Programming"],
-    category: "systems",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/unix-shell"
-    }
-  },
-  {
-    id: "mountain-paths",
-    title: "Mountain Path Finder",
-    description: "Algorithm to find optimal mountain paths from grayscale height maps",
-    image: "mountain-paths.jpg",
-    technologies: ["Python", "NumPy", "Pathfinding Algorithms"],
-    category: "algorithm",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/mountain-paths"
-    }
-  },
-  {
-    id: "tic-tac-toe",
-    title: "Tic Tac Toe with AI",
-    description: "Tic Tac Toe game with an unbeatable AI using the minimax algorithm",
-    image: "tic-tac-toe.png",
-    technologies: ["JavaScript", "HTML", "CSS", "Minimax Algorithm"],
-    category: "game",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/python-tic-tac-toe"
-    }
-  },
-  {
-    id: "sudoku",
-    title: "Sudoku Solver",
-    description: "Sudoku solver that uses backtracking to find solutions for any valid puzzle",
-    image: "sudoku.png",
-    technologies: ["Python", "Backtracking Algorithm"],
-    category: "algorithm",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/python-sudoku"
-    }
-  },
-  {
-    id: "hangman",
-    title: "Hangman Game",
-    description: "Classic hangman word guessing game with a clean interface",
-    image: "hangman.png",
-    technologies: ["JavaScript", "HTML", "CSS"],
-    category: "game",
-    featured: false,
-    links: {
-      live: null,
-      code: "https://github.com/mikeyroush/python-hangman"
-    }
-  }
+// Descriptions follow each repository's README
+const repo = (name) => `https://github.com/mikeyroush/${name}`;
+
+export const mountains = {
+  title: 'Mountain paths',
+  made: 'C++, 2020',
+  text: 'Reads altitude data, draws the terrain, then looks for the easiest way across. Red lines are greedy paths from west to east, green is the shortest one, and blue runs to every edge from a single point.',
+  href: repo('mountain-paths'),
+};
+
+export const glasses = {
+  title: 'Smart glasses',
+  made: 'Python on a Raspberry Pi Zero, 2019',
+  text: 'Glasses that recognize text in front of you and translate it. The sketch shows where the screen, battery and Pi go.',
+  href: repo('smart-glasses'),
+};
+
+export const games = [
+  { title: 'Hangman', text: 'Made on an iPad in Pythonista.', image: 'hangman.png', alt: 'Hangman on a green screen: the word was grogginess', href: repo('python-hangman') },
+  { title: 'Sudoku', text: 'Generates its own boards and can solve them.', image: 'sudoku.png', alt: 'A half-finished sudoku board on blue', href: repo('python-sudoku') },
+  { title: 'Tic-tac-toe', text: 'You play against minimax.', image: 'tic-tac-toe.png', alt: 'A tied game of tic-tac-toe on purple', href: repo('python-tic-tac-toe') },
+  { title: 'Space Invaders', text: 'Built with Pygame.', image: 'space-invaders.png', alt: 'A rocket facing three flying saucers', href: repo('python-spaceInvaders') },
 ];
+
+export const shell = {
+  title: 'Unix shell',
+  made: 'C++, 2020',
+  text: 'A small Bash-like shell with file redirection, background jobs and its own prompt.',
+  href: repo('unix-shell'),
+};
+
+export const playlist = {
+  title: 'YouTube to Spotify',
+  made: 'Python, 2020',
+  text: 'Takes the songs from your liked YouTube videos and puts them in a Spotify playlist.',
+  href: repo('python-youtube-spotify'),
+};

@@ -1,18 +1,7 @@
-# Custom Theme Icons
+# Images in use
 
-This directory contains custom icons for the theme toggle feature.
+- `coffee.png` and `bourbon.png` are the drawings beside the theme switch. The page uses their shape as a mask, so they need a transparent background and take the text color.
+- `portrait.jpg` is the photo at the top.
+- The rest belong to projects, named in `src/data/projects.js` or `src/components/Projects.astro`.
 
-## Custom Theme Icons
-
-To customize the theme icons:
-
-1. Place your custom PNG images in this directory
-2. Name them `coffee.png` and `bourbon.png` respectively 
-3. Images should have transparent backgrounds for best results
-4. Recommended size: at least 48px tall (displayed at 24px)
-
-The ThemeToggle component has been configured to use these images automatically.
-
-## Current Icons
-- `coffee.png` - Used for the Coffee theme (light mode)
-- `bourbon.png` - Used for the Bourbon theme (dark mode)
+The build resizes and compresses everything here. Strip location data from photos before adding them.

@@ -1,0 +1,35 @@
+---
+import DrinkSwitch from './DrinkSwitch.astro';
+---
+
+<footer id="contact" class="section field">
+  <h2>Get in touch</h2>
+  <p class="email"><a href="mailto:me@mikeyroush.com">me@mikeyroush.com</a></p>
+  <p>I usually reply within a day or two. You can also find me on <a href="https://www.linkedin.com/in/mikey-roush/">LinkedIn</a> and <a href="https://github.com/mikeyroush">GitHub</a>.</p>
+  <DrinkSwitch />
+</footer>
+
+<style>
+  footer {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+  }
+
+  .email {
+    max-width: none;
+    font: 600 clamp(1.4375rem, 5vw, 3.75rem)/1.2 var(--slab);
+    letter-spacing: -0.02em;
+  }
+
+  .email a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    text-decoration-thickness: 2px;
+  }
+
+  p:not(.email) {
+    font-size: 1.1875rem;
+    line-height: 1.75;
+  }
+</style>

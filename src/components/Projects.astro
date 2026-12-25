@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import ProjectNote from './ProjectNote.astro';
+import { mountains, glasses, games, shell, playlist } from '../data/projects.js';
+import mountainsImage from '../assets/images/mountain-paths.jpg';
+import glassesImage from '../assets/images/smart-glasses.png';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/images/*.png', { eager: true });
+const imageFor = (file: string) => images[`../assets/images/${file}`].default;
+
+const session = [
+  ['18:39:4 | test', 'echo hello world', 'hello world'],
+  ['18:42:57 | test', 'mkdir helloWorld', ''],
+  ['18:43:33 | test', 'cd helloWorld', ''],
+  ['18:44:3 | helloWorld', 'echo hello.txt > hello.txt', ''],
+  ['18:45:32 | helloWorld', 'cat hello.txt', 'hello.txt'],
+];
+const transcript = session
+  .map(([prompt, command, output]) => `<span>mikeyroush | 2020-1-2 ${prompt}:</span> ${command.replace('>', '&gt;')}\n${output && `${output}\n`}`)
+  .join('\n');
+---
+
+<section id="projects" aria-labelledby="projects-title">
+  <div class="opening">
+    <h2 id="projects-title">Side projects</h2>
+    <p>Small programs from 2019 and 2020. The code is all on GitHub.</p>
+  </div>
+
+  <div class="mountains">
+    <Image src={mountainsImage} alt="A grayscale terrain map with dozens of red paths crossing it, one green and one blue" width={844} height={480} />
+    <ProjectNote project={mountains} />
+  </div>
+
+  <ul class="games">
+    {games.map((game) => (
+      <li>
+        <a href={game.href}>
+          <Image src={imageFor(game.image)} alt={game.alt} widths={[360, 720, 1000]} sizes="(min-width: 800px) 25vw, 50vw" />
+          <h3>{game.title}</h3>
+        </a>
+        <p>{game.text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="pair">
+    <ProjectNote project={glasses} />
+    <Image class="glasses" src={glassesImage} alt="A pair of glasses with hand-drawn green notes: Pi housing, OLED display, button and rechargeable battery" widths={[480, 900, 1300]} sizes="(min-width: 800px) 55vw, 100vw" />
+  </div>
+
+  <div class="pair flip">
+    <pre><code set:html={transcript} /></pre>
+    <div class="notes">
+      <ProjectNote project={shell} />
+      <ProjectNote project={playlist} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening {
+    padding: 0 var(--gutter) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .opening p {
+    margin-top: 1rem;
+    font-size: 1.1875rem;
+  }
+
+  .mountains {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-right: var(--gutter);
+  }
+
+  .mountains img {
+    width: 100%;
+  }
+
+  /* Four screens side by side, edge to edge, in the colours the games came in */
+  .games {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-block: var(--section);
+  }
+
+  .games img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .games a {
+    display: block;
+    color: inherit;
+  }
+
+  .games h3,
+  .games p {
+    padding-inline: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .games h3 {
+    margin-top: 1rem;
+  }
+
+  .games p {
+    margin-top: 0.25rem;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-inline: var(--gutter);
+  }
+
+  .flip {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    margin-block: var(--section);
+  }
+
+  .glasses {
+    width: 100%;
+    background: #fff;
+  }
+
+  pre {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--field);
+    color: var(--field-ink);
+    font: 400 0.9375rem/1.55 ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  pre :global(span) {
+    color: var(--field-soft);
+  }
+
+  .notes {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (max-width: 799px) {
+    .mountains {
+      grid-template-columns: minmax(0, 1fr);
+      padding-right: 0;
+    }
+
+    .mountains :global(.note) {
+      padding-inline: var(--gutter);
+    }
+
+    .games {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2rem;
+    }
+
+    .games li:nth-child(odd) :is(h3, p) {
+      padding-left: var(--gutter);
+    }
+
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The transcript belongs to the shell, so it goes between the two notes */
+    .notes {
+      display: contents;
+    }
+
+    .notes :global(.note:first-child) {
+      order: -1;
+    }
+
+    .glasses {
+      width: calc(100% + 2 * var(--gutter));
+      max-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+  }
+</style>

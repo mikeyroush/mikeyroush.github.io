@@ -9,26 +9,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run preview` - Preview the production build locally
 
 ## Project Structure
-- `/src/components/` - UI components organized by type (core, sections, interactive, shared)
-- `/src/layouts/` - Page layout templates
-- `/src/pages/` - Astro pages (routes)
-- `/src/data/` - Data files for content (journey, skills, projects, experience)
-- `/src/scripts/` - JavaScript functionality including easteregg.js (Konami code implementation)
-- `/src/styles/` - Global CSS and theme variables
+- `/src/components/` - One file per page section, plus `DrinkSwitch` and `ProjectNote`
+- `/src/data/` - Content: work history, skills, projects
+- `/src/layouts/BaseLayout.astro` - Head tags, and the inline script that picks the theme before first paint
+- `/src/scripts/` - Theme switch and the Konami code treasure hunt
+- `/src/styles/global.css` - Theme colors, type and shared styles
+- `/src/assets/images/` - Images in use (resized by the build). `/src/assets/archive/` is not published
 
-## Code Style Guidelines
-- **HTML/Astro**: Use 2-space indentation with semantic HTML5 elements
-- **CSS**: Use Tailwind utility classes with CSS variables for theming
-- **JavaScript**: Use modern ES6+ syntax with explicit typing where helpful
-- **Components**: Keep components focused on a single responsibility
-- **Data**: Store content in separate data files under `/src/data/`
-- **Interactive elements**: Implement with clean, performant JavaScript
+## Style
+- Plain CSS with variables: shared rules in `global.css`, the rest scoped in each component. No CSS or UI framework
+- Two typefaces: Hepta Slab for headings, Libre Franklin for text. Both are self-hosted
+- No emoji, cards, pills or icon circles. Real screenshots and photos carry the color
+- Project descriptions must match each repository's README
+- He goes by Michael; "mikey" appears only in addresses and handles
 
 ## Special Features
-- **Theme System**: Coffee (light) and Bourbon (dark) themes using CSS variables
-  - Custom theme icons stored in `/src/assets/images/`
-  - To change theme icons, replace `coffee.png` and `bourbon.png` in this directory
-- **Timeline Tree**: plain HTML list whose trunk grows with scrolling (CSS only)
-- **Skills Visualization**: HTML buttons laid out by d3-force, with a native dialog for details
-- **Email Contact**: Opens native email client with prepopulated message
-- **Easter Egg**: Konami code (↑↑↓↓←→←→BA) activates hidden treasure hunt
+- **Coffee and bourbon**: the light and dark themes. Coffee from 5:00 to 17:00 in the visitor's time, bourbon otherwise, until they choose
+- **Pour**: switching themes fills the page from the bottom up (View Transitions, off for reduced motion)
+- **Easter egg**: Konami code (up up down down left right left right B A) hides 15 items to collect

@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
-import Header from '../components/core/Header.astro';
-import Footer from '../components/core/Footer.astro';
+import { getImage } from 'astro:assets';
+import coffee from '../assets/images/coffee.png';
+import bourbon from '../assets/images/bourbon.png';
 
 interface Props {
   title?: string;
@@ -10,26 +11,31 @@ interface Props {
 }
 
 const {
-  title = 'Mikey Roush | Senior Software Developer',
-  description = 'Portfolio of Mikey Roush, Senior Software Developer, people manager, and delivery lead.',
-  image = '/images/og-image.png',
+  title = 'Michael Roush | Senior Software Developer',
+  description = 'Michael Roush leads software teams at Frogslayer and still writes code. Work history, side projects and how to reach him.',
+  image = '/images/og-image.jpg',
 } = Astro.props;
 
 // Fixed on purpose: the Pages build passes its own --site, which can be plain http
 const SITE = 'https://mikeyroush.com';
 const pageUrl = new URL(Astro.url.pathname, SITE);
 const imageUrl = new URL(image, SITE);
+
+const mug = await getImage({ src: coffee, height: 120, format: 'webp' });
+const glass = await getImage({ src: bourbon, height: 120, format: 'webp' });
+const bicycle = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="7" cy="16" r="6"/><circle cx="25" cy="16" r="6"/><path d="M7 16 12 7h9l-6 9zM15 16 11 4M8.500 4h5M25 16 20 3h4"/></svg>')}`;
+const drinks = `--mug: url(${mug.src}); --glass: url(${glass.src}); --bicycle: url("${bicycle}")`;
 ---
 
 <!DOCTYPE html>
-<html lang="en" class="theme-coffee">
+<html lang="en" class="theme-coffee" style={drinks}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={pageUrl} />
-    <meta name="theme-color" content="#F8F4E3" />
+    <meta name="theme-color" content="#2A1710" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -42,34 +48,29 @@ const imageUrl = new URL(image, SITE);
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Mikey Roush, Senior Software Developer" />
+    <meta property="og:image:alt" content="Michael Roush, Senior Software Developer" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Apply the saved theme before first paint -->
+    <!-- Pick the drink before first paint: the saved one, else coffee until five and bourbon after -->
     <script is:inline>
       window.applyTheme = (theme) => {
         const root = document.documentElement;
         root.classList.remove('theme-coffee', 'theme-bourbon');
         root.classList.add(`theme-${theme}`);
-        document.querySelector('meta[name="theme-color"]').content = theme === 'bourbon' ? '#3C2A1A' : '#F8F4E3';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'bourbon' ? '#D9852B' : '#2A1710';
       };
       let savedTheme = null;
       try { savedTheme = localStorage.getItem('theme'); } catch { /* storage is blocked: use the default */ }
-      window.applyTheme(savedTheme === 'bourbon' ? 'bourbon' : 'coffee');
+      const hour = new Date().getHours();
+      window.applyTheme(savedTheme ?? (hour >= 5 && hour < 17 ? 'coffee' : 'bourbon'));
       document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <div class="flex flex-col min-h-screen">
-      <Header />
-      <main id="main" tabindex="-1" class="flex-grow focus:outline-none">
-        <slot />
-      </main>
-      <Footer />
-    </div>
+    <slot />
 
     <!-- Easter Egg Detection Script -->
     <script>
