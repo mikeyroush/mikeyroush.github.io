@@ -16,7 +16,6 @@ My professional portfolio website built with Astro, showcasing my projects, skil
 
 - [Astro](https://astro.build/) - Web framework for content-focused websites
 - [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [GSAP](https://greensock.com/gsap/) - Animation library for timeline tree
 - [D3.js](https://d3js.org/) - Data visualization library for skills clusters
 
 ## Local Development
